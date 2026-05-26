@@ -9,6 +9,11 @@ EMAIL_FROM = "noreply@raceresults.site"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Don't canonicalize /foo/index.html to /foo/ — we serve assets via the
+# binding under host-keyed prefixes (_apex, _app, _public) and never want
+# those internal paths to leak in a 3xx redirect.
+html_handling = "none"
+not_found_handling = "none"
 
 [[d1_databases]]
 binding = "DB"
