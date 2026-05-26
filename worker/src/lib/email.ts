@@ -34,6 +34,37 @@ export async function sendEmail(
   return true;
 }
 
+export function signupNotificationEmail(args: {
+  email: string;
+  subdomain: string;
+  baseDomain: string;
+}): { subject: string; text: string; html: string } {
+  const where = `${args.subdomain}.${args.baseDomain}`;
+  const subject = `New signup: ${where}`;
+  const when = new Date().toISOString();
+  const text = [
+    `Someone just completed signup on raceresults.site.`,
+    "",
+    `Subdomain: ${where}`,
+    `Email:     ${args.email}`,
+    `Time:      ${when}`,
+    "",
+    `Public site: https://${where}/`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0f172a">
+      <h2 style="margin:0 0 12px;font-weight:600;letter-spacing:-0.01em">New signup</h2>
+      <table style="border-collapse:collapse;font-size:14px;line-height:1.5">
+        <tr><td style="color:#64748b;padding-right:12px">Subdomain</td><td><strong>${where}</strong></td></tr>
+        <tr><td style="color:#64748b;padding-right:12px">Email</td><td>${args.email}</td></tr>
+        <tr><td style="color:#64748b;padding-right:12px">Time</td><td>${when}</td></tr>
+      </table>
+      <p style="margin:20px 0 0"><a href="https://${where}/" style="color:#0f766e">Visit the new site →</a></p>
+    </div>
+  `;
+  return { subject, text, html };
+}
+
 export function magicLinkEmail(args: {
   url: string;
   purpose: "signup" | "login";

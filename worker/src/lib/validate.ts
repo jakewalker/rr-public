@@ -1,4 +1,7 @@
-import { RESERVED_SUBDOMAINS } from "../reserved";
+import reservedText from "../reserved.txt";
+import profanityText from "../profanity.txt";
+import redirectsText from "../redirects.txt";
+import { parseList, parseMap } from "./textfile";
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -7,19 +10,47 @@ const HMS_RE = /^(\d+):([0-5]\d):([0-5]\d)$/;
 const MS_RE = /^(\d+):([0-5]\d)$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Reserved subdomains: union of the curated reserved.txt list with every
+// source subdomain in redirects.txt. That way editing a redirect implicitly
+// blocks signups for the source name — no separate reservation edit needed.
+export const REDIRECT_MAP: ReadonlyMap<string, string> = parseMap(redirectsText);
+const RESERVED: ReadonlySet<string> = new Set([
+  ...parseList(reservedText),
+  ...REDIRECT_MAP.keys(),
+]);
+
+// Profanity wordlist. Word-boundary, case-insensitive. Curated short, not
+// exhaustive — false positives are a worse problem than misses for a
+// hobby-scale running site.
+const PROFANITY = parseList(profanityText);
+const PROFANITY_RE: RegExp | null =
+  PROFANITY.length === 0
+    ? null
+    : new RegExp(`\\b(?:${PROFANITY.map(escapeRe).join("|")})\\b`, "i");
+
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function containsProfanity(s: unknown): boolean {
+  if (typeof s !== "string" || s.length === 0 || PROFANITY_RE === null) return false;
+  return PROFANITY_RE.test(s);
+}
+
 export function isValidEmail(s: unknown): s is string {
   return typeof s === "string" && s.length <= 254 && EMAIL_RE.test(s);
 }
 
 export type SubdomainCheck =
   | { ok: true; value: string }
-  | { ok: false; code: "format" | "reserved" };
+  | { ok: false; code: "format" | "reserved" | "profane" };
 
 export function checkSubdomain(input: unknown): SubdomainCheck {
   if (typeof input !== "string") return { ok: false, code: "format" };
   const lower = input.trim().toLowerCase();
   if (!SUBDOMAIN_RE.test(lower) || lower.length > 32) return { ok: false, code: "format" };
-  if (RESERVED_SUBDOMAINS.has(lower)) return { ok: false, code: "reserved" };
+  if (RESERVED.has(lower)) return { ok: false, code: "reserved" };
+  if (containsProfanity(lower)) return { ok: false, code: "profane" };
   return { ok: true, value: lower };
 }
 

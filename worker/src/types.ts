@@ -4,6 +4,9 @@ export interface Env {
   BASE_DOMAIN: string;
   EMAIL_FROM: string;
   RESEND_API_KEY?: string;
+  // Optional: address that receives a notification email when a new signup
+  // completes verification. Unset = feature off (silently skipped).
+  ADMIN_NOTIFY_EMAIL?: string;
 }
 
 export type HostKind = "apex" | "app" | "tenant";

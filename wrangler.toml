@@ -13,7 +13,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "raceresults"
-database_id = "PLACEHOLDER_RUN_WRANGLER_D1_CREATE"
+database_id = "96ae12c0-3b02-4c29-9715-784aed2f9bf4"
 migrations_dir = "worker/migrations"
 
 [[routes]]
@@ -30,3 +30,8 @@ zone_name = "raceresults.site"
 
 [observability]
 enabled = true
+
+[[rules]]
+type = "Text"
+globs = ["**/*.txt"]
+fallthrough = true

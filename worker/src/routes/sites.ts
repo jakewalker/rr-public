@@ -2,7 +2,13 @@ import type { Env, SiteRow } from "../types";
 import { resolveSession } from "../lib/auth";
 import { ulid } from "../lib/ids";
 import { json, jsonError, noContent } from "../lib/responses";
-import { checkSubdomain, isHexColor } from "../lib/validate";
+import { checkSubdomain, containsProfanity, isHexColor } from "../lib/validate";
+
+function subdomainErrorFor(code: "format" | "reserved" | "profane"): { code: string; message: string } {
+  if (code === "reserved") return { code: "subdomain_reserved", message: "That subdomain is reserved" };
+  if (code === "profane") return { code: "subdomain_profane", message: "That name isn't allowed — pick another" };
+  return { code: "subdomain_format", message: "Invalid subdomain format" };
+}
 
 async function loadOwnedSite(env: Env, userId: string, siteId: string): Promise<SiteRow | null> {
   return await env.DB.prepare(`SELECT * FROM sites WHERE id = ? AND owner_user_id = ?`)
@@ -22,11 +28,8 @@ export async function handleCreateSite(env: Env, request: Request): Promise<Resp
   }
   const sub = checkSubdomain(body?.subdomain);
   if (!sub.ok) {
-    return jsonError(
-      sub.code === "reserved" ? "subdomain_reserved" : "subdomain_format",
-      sub.code === "reserved" ? "That subdomain is reserved" : "Invalid subdomain format",
-      400
-    );
+    const { code, message } = subdomainErrorFor(sub.code);
+    return jsonError(code, message, 400);
   }
   const taken = await env.DB.prepare(`SELECT id FROM sites WHERE subdomain = ?`)
     .bind(sub.value)
@@ -86,10 +89,16 @@ export async function handleUpdateSite(env: Env, request: Request, siteId: strin
   const updates: [string, unknown][] = [];
   if (typeof body.display_name === "string") {
     if (body.display_name.length > 80) return jsonError("validation", "display_name too long", 400);
+    if (containsProfanity(body.display_name)) {
+      return jsonError("profane", "That display name isn't allowed", 400);
+    }
     updates.push(["display_name", body.display_name]);
   }
   if (typeof body.subtitle === "string") {
     if (body.subtitle.length > 120) return jsonError("validation", "subtitle too long", 400);
+    if (containsProfanity(body.subtitle)) {
+      return jsonError("profane", "That subtitle isn't allowed", 400);
+    }
     updates.push(["subtitle", body.subtitle]);
   }
   if (body.accent_color !== undefined) {

@@ -1,0 +1,33 @@
+# Profanity / slur wordlist. Lowercase. One word per line.
+# Lines starting with `#` are comments; blank lines are ignored.
+# Matched case-insensitively with `\b` word boundaries — so "Bass" and
+# "Hancock" do NOT trip "ass" / "cock" entries. Curated short rather
+# than exhaustive — fewer false positives matters more than coverage.
+# Add words by appending lines.
+
+fuck
+fucker
+fucking
+motherfucker
+shit
+bullshit
+bitch
+cunt
+dick
+cock
+pussy
+asshole
+bastard
+whore
+slut
+faggot
+fag
+tranny
+retard
+nigger
+nigga
+chink
+kike
+spic
+wetback
+gook

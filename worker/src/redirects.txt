@@ -1,0 +1,7 @@
+# Subdomain redirects. Each line: `source  target`  (lowercase, whitespace-separated).
+# Visiting `<source>.raceresults.site/<path>?<query>` 301s to `<target>.raceresults.site/<path>?<query>`.
+# Source subdomains are automatically added to the reserved list, so no one can
+# claim a name we're redirecting from.
+# Lines starting with `#` are comments; blank lines are ignored.
+
+jakewalker  jake

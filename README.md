@@ -57,6 +57,16 @@ npx wrangler secret put RESEND_API_KEY
 
 Paste the key when prompted.
 
+#### Optional: signup notifications
+
+If you want an email every time someone new completes signup, set an admin address as a secret:
+
+```bash
+npx wrangler secret put ADMIN_NOTIFY_EMAIL
+```
+
+It's silently skipped if unset. Notifications fire only on successful verification, not on every form submission, so typos and bots don't generate noise.
+
 ### 6. Cloudflare DNS
 
 In the Cloudflare dashboard for `raceresults.site`:
@@ -137,6 +147,14 @@ npm run typecheck     # tsc --noEmit
 npm run migrate:local # apply pending migrations to local D1
 npm run migrate:remote
 ```
+
+## Editable text files
+
+Three plain-text files in `worker/src/` control list-style policy without touching code. Edit, run `npm run deploy`, done. Format for all three: one entry per line, `#` for comments, blank lines ignored.
+
+- **`reserved.txt`** — subdomains nobody can claim (`www`, `app`, `api`, etc.).
+- **`profanity.txt`** — words that get rejected from subdomains, display names, subtitles, race names, and goal text. Word-boundary case-insensitive match — `Bass` doesn't trip `ass`. Curated short, not exhaustive; expand by appending.
+- **`redirects.txt`** — `<source>  <target>` per line. Visiting `<source>.raceresults.site/<path>` 301s to `<target>.raceresults.site/<path>`. Source subdomains are automatically reserved, so a redirect can't be claimed out from under itself.
 
 ## Adding a migration
 

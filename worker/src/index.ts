@@ -2,6 +2,7 @@ import type { Env } from "./types";
 import { resolveHost } from "./lib/host";
 import { serveAsset } from "./lib/assets";
 import { jsonError } from "./lib/responses";
+import { REDIRECT_MAP } from "./lib/validate";
 
 import { handlePublicSite } from "./routes/public";
 import {
@@ -50,6 +51,18 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   // Tenant subdomain
   if (host.kind === "tenant" && host.subdomain) {
+    // Operator-configured redirects (worker/src/redirects.txt).
+    // 301 to the target subdomain, preserving path + query.
+    const target = REDIRECT_MAP.get(host.subdomain);
+    if (target) {
+      const dest = new URL(url.toString());
+      const portPart = url.port ? `:${url.port}` : "";
+      dest.host = `${target}.${host.baseDomain}${portPart}`;
+      return new Response(null, {
+        status: 301,
+        headers: { location: dest.toString(), "cache-control": "public, max-age=3600" },
+      });
+    }
     if (path === "/api/public/site" && method === "GET") {
       return handlePublicSite(env, host.subdomain);
     }

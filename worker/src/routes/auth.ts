@@ -10,11 +10,24 @@ import {
   sessionCookie,
   upsertUserByEmail,
 } from "../lib/auth";
-import { magicLinkEmail, sendEmail } from "../lib/email";
+import { magicLinkEmail, sendEmail, signupNotificationEmail } from "../lib/email";
 import { ulid } from "../lib/ids";
 import { json, jsonError, redirect } from "../lib/responses";
 import { checkSubdomain, isValidEmail } from "../lib/validate";
 import { appOrigin } from "../lib/host";
+
+function subdomainErrorFor(code: "format" | "reserved" | "profane"): { code: string; message: string } {
+  if (code === "reserved") {
+    return { code: "subdomain_reserved", message: "That subdomain is reserved" };
+  }
+  if (code === "profane") {
+    return { code: "subdomain_profane", message: "That name isn't allowed — pick another" };
+  }
+  return {
+    code: "subdomain_format",
+    message: "Subdomain must be 2–32 chars, letters/digits/hyphens, not starting or ending with a hyphen",
+  };
+}
 
 // POST /api/signup  { email, subdomain }
 export async function handleSignup(env: Env, request: Request): Promise<Response> {
@@ -28,13 +41,8 @@ export async function handleSignup(env: Env, request: Request): Promise<Response
   if (!isValidEmail(email)) return jsonError("invalid_email", "Enter a valid email address", 400);
   const sub = checkSubdomain(body?.subdomain);
   if (!sub.ok) {
-    return jsonError(
-      sub.code === "reserved" ? "subdomain_reserved" : "subdomain_format",
-      sub.code === "reserved"
-        ? "That subdomain is reserved"
-        : "Subdomain must be 2–32 chars, letters/digits/hyphens, not starting or ending with a hyphen",
-      400
-    );
+    const { code, message } = subdomainErrorFor(sub.code);
+    return jsonError(code, message, 400);
   }
 
   // Soft check: if the subdomain is already taken AND verified, surface a clear error.
@@ -108,6 +116,7 @@ export async function handleVerify(env: Env, request: Request): Promise<Response
   const user = await upsertUserByEmail(env, link.email, now);
   const secure = url.protocol === "https:";
 
+  let siteCreated = false;
   if (link.purpose === "signup" && link.pending_subdomain) {
     // Atomically insert the site. UNIQUE on subdomain resolves races.
     const siteId = ulid();
@@ -118,6 +127,7 @@ export async function handleVerify(env: Env, request: Request): Promise<Response
       )
         .bind(siteId, user.id, link.pending_subdomain, link.email.split("@")[0] ?? "", now, now)
         .run();
+      siteCreated = true;
     } catch (err: any) {
       const msg = String(err?.message ?? err);
       if (msg.includes("UNIQUE") || msg.includes("constraint")) {
@@ -131,6 +141,26 @@ export async function handleVerify(env: Env, request: Request): Promise<Response
           "We couldn't create your site. Try signing up again."
         );
       }
+    }
+  }
+
+  // Fire the admin notification on the happy signup path. Failures are
+  // logged but never break the user's signup flow.
+  if (siteCreated && env.ADMIN_NOTIFY_EMAIL && link.pending_subdomain) {
+    try {
+      const note = signupNotificationEmail({
+        email: link.email,
+        subdomain: link.pending_subdomain,
+        baseDomain: env.BASE_DOMAIN,
+      });
+      await sendEmail(env, {
+        to: env.ADMIN_NOTIFY_EMAIL,
+        subject: note.subject,
+        text: note.text,
+        html: note.html,
+      });
+    } catch (err) {
+      console.error("admin notification failed", err);
     }
   }
 

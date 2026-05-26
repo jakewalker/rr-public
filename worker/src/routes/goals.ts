@@ -2,6 +2,7 @@ import type { Env, GoalRow, SiteRow } from "../types";
 import { resolveSession } from "../lib/auth";
 import { ulid } from "../lib/ids";
 import { json, jsonError, noContent } from "../lib/responses";
+import { containsProfanity } from "../lib/validate";
 
 const ALLOWED_STATUS = new Set(["tbd", "in-progress", "done"]);
 
@@ -44,6 +45,7 @@ export async function handleCreateGoal(env: Env, request: Request, siteId: strin
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text) return jsonError("validation", "text required", 400);
   if (text.length > 200) return jsonError("validation", "text too long", 400);
+  if (containsProfanity(text)) return jsonError("profane", "Goal contains language we don't allow", 400);
   const status = typeof body?.status === "string" && ALLOWED_STATUS.has(body.status) ? body.status : "tbd";
   // Default position: max+1
   const max = await env.DB.prepare(
@@ -84,6 +86,7 @@ export async function handleUpdateGoal(
     const t = body.text.trim();
     if (!t) return jsonError("validation", "text required", 400);
     if (t.length > 200) return jsonError("validation", "text too long", 400);
+    if (containsProfanity(t)) return jsonError("profane", "Goal contains language we don't allow", 400);
     updates.push(["text", t]);
   }
   if (body.status !== undefined) {

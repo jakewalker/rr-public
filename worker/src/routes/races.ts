@@ -5,6 +5,7 @@ import { ulid } from "../lib/ids";
 import { json, jsonError, noContent } from "../lib/responses";
 import {
   coerceBool,
+  containsProfanity,
   isValidIsoDate,
   kmToMiles,
   milesToKm,
@@ -45,6 +46,7 @@ function normalizeRace(input: RaceInput, rowIndex: number): { ok: true; race: No
   const name = typeof input.name === "string" ? input.name.trim() : "";
   if (!name) return { ok: false, message: "name required" };
   if (name.length > 200) return { ok: false, message: "name too long" };
+  if (containsProfanity(name)) return { ok: false, message: "name contains language we don't allow" };
 
   if (typeof input.date !== "string" || !isValidIsoDate(input.date)) {
     return { ok: false, message: "date must be YYYY-MM-DD" };

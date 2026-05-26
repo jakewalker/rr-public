@@ -1,0 +1,58 @@
+# Reserved subdomains. Lowercase. One per line.
+# Lines starting with `#` are comments; blank lines are ignored.
+# Edit freely — picked up at build time.
+
+# Infrastructure / service names
+www
+app
+api
+admin
+mail
+smtp
+imap
+pop
+root
+ftp
+ssh
+cdn
+static
+assets
+
+# Common site sections
+blog
+help
+docs
+status
+about
+support
+contact
+
+# Auth + account
+login
+logout
+signup
+signin
+register
+auth
+account
+dashboard
+settings
+
+# Commerce / legal
+billing
+pricing
+terms
+privacy
+legal
+security
+
+# Default-sender style
+noreply
+no-reply
+
+# Environment markers
+test
+staging
+dev
+demo
+internal
