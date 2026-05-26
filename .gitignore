@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+worker/migrations/seed.sql
+.DS_Store
+*.log

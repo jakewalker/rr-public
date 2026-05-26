@@ -1,0 +1,32 @@
+name = "raceresults"
+main = "worker/src/index.ts"
+compatibility_date = "2025-05-01"
+
+[vars]
+BASE_DOMAIN = "raceresults.site"
+EMAIL_FROM = "noreply@raceresults.site"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "raceresults"
+database_id = "PLACEHOLDER_RUN_WRANGLER_D1_CREATE"
+migrations_dir = "worker/migrations"
+
+[[routes]]
+pattern = "raceresults.site/*"
+zone_name = "raceresults.site"
+
+[[routes]]
+pattern = "app.raceresults.site/*"
+zone_name = "raceresults.site"
+
+[[routes]]
+pattern = "*.raceresults.site/*"
+zone_name = "raceresults.site"
+
+[observability]
+enabled = true

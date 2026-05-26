@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>raceresults.site — your race dashboard, on your subdomain</title>
+    <meta name="description" content="A personal race-results dashboard for runners. Sign up for a subdomain, log races, and share your PBs.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <main class="container">
+        <header class="hero">
+            <div class="eyebrow">raceresults.site</div>
+            <h1>Your race dashboard. On your subdomain.</h1>
+            <p class="subtitle">
+                Log every race, track personal bests, and share a clean public page at
+                <span class="mono">yourname.raceresults.site</span>. Free, no ads, no tracking.
+            </p>
+        </header>
+
+        <section class="signup-card">
+            <h2>Claim your subdomain</h2>
+            <p class="muted">Pick a name, get a magic link, start logging races.</p>
+
+            <div id="banner"></div>
+
+            <form id="signup-form" novalidate>
+                <div class="form-row">
+                    <label for="subdomain">Subdomain</label>
+                    <div class="subdomain-row">
+                        <input id="subdomain" type="text" required pattern="[a-z0-9][a-z0-9-]*[a-z0-9]" autocomplete="off" placeholder="yourname">
+                        <span class="suffix mono">.raceresults.site</span>
+                    </div>
+                    <span class="hint">Letters, digits, hyphens. 2–32 characters.</span>
+                </div>
+                <div class="form-row">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                    <span class="hint">We'll send you a one-time confirmation link.</span>
+                </div>
+                <button class="btn-primary" type="submit" id="submit-btn">Send confirmation link</button>
+            </form>
+
+            <p class="muted" style="margin-top: 1.5rem; font-size: 0.88rem;">
+                Already have a site? <a href="//app.raceresults.site/login">Sign in</a>.
+            </p>
+        </section>
+
+        <section class="how-it-works">
+            <h2>How it works</h2>
+            <ol>
+                <li><strong>Pick a subdomain.</strong> Tell us what to call your site.</li>
+                <li><strong>Confirm your email.</strong> We email a one-time link — no password to remember.</li>
+                <li><strong>Log races.</strong> Add events one by one or paste your existing data in bulk.</li>
+                <li><strong>Share your page.</strong> Your dashboard goes live at <span class="mono">yourname.raceresults.site</span>.</li>
+            </ol>
+        </section>
+
+        <footer class="site-footer">
+            <p>raceresults.site · personal project by Jake Walker · <a href="//app.raceresults.site/login">Sign in</a></p>
+        </footer>
+    </main>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>

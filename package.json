@@ -1,0 +1,19 @@
+{
+  "name": "raceresults-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "dev": "./build.sh && wrangler dev",
+    "deploy": "./build.sh && wrangler deploy",
+    "migrate:local": "wrangler d1 migrations apply raceresults --local",
+    "migrate:remote": "wrangler d1 migrations apply raceresults --remote",
+    "seed:local": "wrangler d1 execute raceresults --local --file=worker/migrations/seed.sql",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "typescript": "^5.5.0",
+    "wrangler": "^4.0.0"
+  }
+}

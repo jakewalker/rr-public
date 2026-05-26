@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Race Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container" id="app-container" hidden>
+        <header class="site-header">
+            <div class="header-left">
+                <div class="title-stack">
+                    <div class="eyebrow">Running Dashboard</div>
+                    <h1 id="site-display-name"></h1>
+                    <div class="subtitle" id="site-subtitle"></div>
+                </div>
+            </div>
+            <div class="toggle-group">
+                <button class="toggle-btn" data-unit="km">Metric (km)</button>
+                <button class="toggle-btn" data-unit="mi">Imperial (mi)</button>
+            </div>
+        </header>
+
+        <section class="pb-section">
+            <div class="section-header">Personal Bests</div>
+            <div id="pb-grid" class="pb-grid"></div>
+        </section>
+
+        <section class="history-section">
+            <div class="controls-bar">
+                <div class="section-header history-title">Race History</div>
+                <div id="filter-container" class="filter-group"></div>
+            </div>
+
+            <div class="data-panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="col-date">Date</th>
+                                <th class="col-name">Event</th>
+                                <th class="col-dist">Dist</th>
+                                <th class="col-time">Time</th>
+                                <th class="col-pace">Pace</th>
+                                <th class="col-link">Links</th>
+                            </tr>
+                        </thead>
+                        <tbody id="race-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div class="section-header">Race Statistics</div>
+            <div id="stats-by-year" class="table-wrapper"></div>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="dashboard-card">
+                <div class="section-header">Upcoming Events</div>
+                <ul id="upcoming-list" class="simple-list"></ul>
+            </section>
+            <section class="dashboard-card" id="goals-card" hidden>
+                <div class="section-header">Goals</div>
+                <ul id="goals-list" class="simple-list"></ul>
+            </section>
+        </div>
+    </div>
+
+    <div class="container" id="loading-state">
+        <p style="padding: 4rem 1rem; text-align: center; color: #64748b;">Loading…</p>
+    </div>
+
+    <div class="container" id="error-state" hidden>
+        <section class="dashboard-card" style="max-width: 520px; margin: 4rem auto;">
+            <h1 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Couldn't load this site</h1>
+            <p style="color: #64748b;">There was an error loading the race data. Try refreshing.</p>
+        </section>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+</body>
+</html>
