@@ -4,10 +4,6 @@ Multi-tenant race-results dashboards. Anyone can sign up for `yourname.raceresul
 
 Built on Cloudflare Workers + D1 + Workers Assets. One Worker handles the apex landing, the editor SPA, and every tenant's public site. Magic-link email auth via Resend. No passwords.
 
-## Coexistence note
-
-This repo also contains the original single-user dashboard at the repo root (`index.html`, `styles.css`, `races.json`, `manage.html`). That deploys via **GitHub Pages** to `raceresults.jakewalker.com` and runs independently of the multi-tenant service. Don't delete those files unless you want the GH Pages site to break.
-
 ## One-time setup
 
 You'll need:
@@ -158,12 +154,6 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - 'index.html'   # don't redeploy on legacy GH Pages changes
-      - 'styles.css'
-      - 'races.json'
-      - 'manage.html'
-      - 'CNAME'
-      - '.nojekyll'
       - 'README.md'
       - 'CLAUDE.md'
 jobs:

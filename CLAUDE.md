@@ -2,20 +2,14 @@
 
 ## Project Overview
 
-**Two things coexist in this repo:**
+Multi-tenant race-results dashboards. A Cloudflare Workers service that serves three roles from a single Worker, keyed by `Host` header:
+- `raceresults.site` — apex landing + signup form
+- `app.raceresults.site` — editor SPA + authenticated API + magic-link verifier
+- `*.raceresults.site` — public read-only tenant sites at `<sub>.raceresults.site`
 
-1. **Legacy static site** at the repo root — the original single-user dashboard for Jake Walker.
-   Files: `index.html`, `styles.css`, `races.json`, `manage.html`, `CNAME`, `.nojekyll`.
-   Deployed via **GitHub Pages** to `raceresults.jakewalker.com`. Independent of (2). If you change root files, GitHub Pages redeploys automatically on push to `main`.
+Users sign up with email + a subdomain, get a magic-link email, and manage their data through the editor. Public sites are static-feeling and cached at Cloudflare's edge.
 
-2. **Multi-tenant SaaS** (the active development target). A Cloudflare Workers service that serves three roles from a single Worker, keyed by `Host` header:
-   - `raceresults.site` — apex landing + signup form
-   - `app.raceresults.site` — editor SPA + authenticated API + magic-link verifier
-   - `*.raceresults.site` — public read-only tenant sites at `<sub>.raceresults.site`
-
-   Users sign up with email + a subdomain, get a magic-link email, and manage their data through the editor. Public sites are static-feeling and cached at Cloudflare's edge.
-
-The plan is at `/Users/jake/.claude/plans/this-is-a-github-harmonic-sunrise.md`.
+The original plan is at `/Users/jake/.claude/plans/this-is-a-github-harmonic-sunrise.md`. The standalone single-user dashboard that this project descended from is hosted from a separate repo at `raceresults.jakewalker.com`.
 
 ## Architecture (multi-tenant service)
 
@@ -40,8 +34,6 @@ The plan is at `/Users/jake/.claude/plans/this-is-a-github-harmonic-sunrise.md`.
 ## Project Structure
 
 ```
-├── index.html, styles.css, races.json, manage.html, CNAME, .nojekyll
-│        ← legacy GH Pages site (left alone)
 ├── wrangler.toml          Worker config + routes + D1 binding
 ├── package.json           dev scripts (wrangler, build.sh)
 ├── tsconfig.json
